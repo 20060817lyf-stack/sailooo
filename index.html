@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fafaf8;
+    --card: #ffffff;
+    --text: #2c2c2c;
+    --muted: #7a7a7a;
+    --accent: #e8734a;
+    --accent-light: #fef3ee;
+    --border: #ebe7e3;
+    --shadow: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-lg: 0 4px 16px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ---- Layout ---- */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ---- Nav ---- */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(250,250,248,.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 28px;
+  }
+  .nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: .9rem;
+    transition: color .2s;
+  }
+  .nav a:hover { color: var(--text); }
+
+  /* ---- Hero ---- */
+  .hero {
+    padding: 140px 0 80px;
+    text-align: center;
+  }
+  .hero h1 {
+    font-size: 2.8rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .hero .subtitle {
+    font-size: 1.15rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+  .hero .tagline {
+    font-size: .95rem;
+    color: var(--muted);
+    opacity: .7;
+  }
+  .hero .accent-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    margin: 0 4px;
+    vertical-align: middle;
+    position: relative;
+    top: -2px;
+  }
+
+  /* ---- Section ---- */
+  .section {
+    padding: 60px 0;
+  }
+  .section-title {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-weight: 500;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 2px;
+    background: var(--accent);
+    margin-right: 12px;
+    vertical-align: middle;
+    border-radius: 1px;
+  }
+
+  /* ---- Card ---- */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 36px 40px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    transition: box-shadow .3s, transform .3s;
+  }
+  .card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+
+  /* ---- About ---- */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .about-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .about-card .label {
+    font-size: .78rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .about-card p { font-size: .95rem; color: var(--text); }
+  .about-card .highlight {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ---- Tags ---- */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .tag {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: .85rem;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 500;
+    transition: all .2s;
+    cursor: default;
+    border: 1px solid transparent;
+  }
+  .tag:hover {
+    background: var(--accent);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+
+  /* ---- Contact ---- */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 32px;
+    align-items: center;
+  }
+  .contact-info { display: flex; flex-direction: column; gap: 16px; }
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: .95rem;
+    color: var(--text);
+    text-decoration: none;
+    padding: 12px 16px;
+    border-radius: 12px;
+    transition: background .2s;
+  }
+  .contact-item:hover { background: var(--accent-light); }
+  .contact-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .qr-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .qr-card img {
+    width: 150px; height: 150px;
+    border-radius: 8px;
+    display: block;
+  }
+  .qr-card .qr-label {
+    margin-top: 12px;
+    font-size: .8rem;
+    color: var(--muted);
+  }
+
+  /* ---- Footer ---- */
+  .footer {
+    text-align: center;
+    padding: 60px 0 40px;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+
+  /* ---- Reveal animations ---- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ======== CRAB ======== */
+  .crab-container {
+    position: fixed;
+    bottom: 32px;
+    right: 40px;
+    width: 100px;
+    height: 100px;
+    cursor: pointer;
+    z-index: 200;
+    transition: transform .15s ease;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,.12));
+  }
+  .crab-container:hover { transform: scale(1.08); }
+  .crab-container:active { transform: scale(.95); }
+
+  /* Jump animation */
+  .crab-jump {
+    animation: crabJump .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes crabJump {
+    0% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-28px) scale(1.06); }
+    70% { transform: translateY(-14px) scale(.97); }
+    100% { transform: translateY(0) scale(1); }
+  }
+
+  /* Wave animation */
+  .crab-wave .claw-left {
+    animation: waveLeft .4s ease-in-out;
+  }
+  .crab-wave .claw-right {
+    animation: waveRight .4s ease-in-out;
+  }
+  @keyframes waveLeft {
+    0%,100% { transform: rotate(0); }
+    30% { transform: rotate(-25deg); }
+    60% { transform: rotate(10deg); }
+  }
+  @keyframes waveRight {
+    0%,100% { transform: rotate(0); }
+    30% { transform: rotate(25deg); }
+    60% { transform: rotate(-10deg); }
+  }
+
+  /* Idle float */
+  .crab-idle {
+    animation: crabFloat 3s ease-in-out infinite;
+  }
+  @keyframes crabFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  /* Speech bubble */
+  .speech-bubble {
+    position: fixed;
+    bottom: 140px;
+    right: 48px;
+    z-index: 201;
+    background: var(--text);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 20px;
+    font-size: .85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .3s, transform .3s;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+  }
+  .speech-bubble.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -7px;
+    right: 36px;
+    width: 14px; height: 14px;
+    background: var(--text);
+    border-radius: 3px;
+    transform: rotate(45deg);
+  }
+
+  /* ---- Responsive ---- */
+  @media (max-width: 640px) {
+    .hero { padding: 100px 0 48px; }
+    .hero h1 { font-size: 2rem; }
+    .about-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .qr-card { order: -1; text-align: center; }
+    .qr-card img { margin: 0 auto; }
+    .card { padding: 24px; }
+    .crab-container {
+      bottom: 20px;
+      right: 16px;
+      width: 70px;
+      height: 70px;
+    }
+    .speech-bubble { bottom: 100px; right: 20px; font-size: .78rem; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#about">关于</a>
+      <a href="#interests">兴趣</a>
+      <a href="#contact">联系</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero container">
+    <h1>你好，我是 <span style="color:var(--accent);">sailooo</span></h1>
+    <p class="subtitle">大二在读 <span class="accent-dot"></span> 计算机科学与技术</p>
+    <p class="tagline">保持好奇，持续学习，用代码创造价值</p>
+  </section>
+
+  <!-- About -->
+  <section class="section container" id="about">
+    <div class="section-title reveal">自我介绍</div>
+    <div class="about-grid">
+      <div class="about-card reveal">
+        <div class="label">教育背景</div>
+        <p>目前就读于<span class="highlight">计算机科学与技术</span>专业，大二在读。热爱编程与技术，享受将想法转化为代码的过程。</p>
+      </div>
+      <div class="about-card reveal">
+        <div class="label">关于我</div>
+        <p>一个对技术充满热情的<span class="highlight">00后</span>，课余时间喜欢折腾各种有趣的项目，相信技术可以改变世界。</p>
+      </div>
+    </div>
+    <div class="card reveal" style="margin-top:24px;">
+      <p style="font-size:.95rem;color:var(--text);">
+        进入大学以来，我一直在探索不同的技术领域。从前端到后端，从移动开发到人工智能，
+        每一次尝试都让我更加热爱这个行业。我相信扎实的基础加上持续的好奇心，
+        是成长最好的方式。课余之外，我也喜欢摄影、阅读和跑步——
+        这些爱好让我在代码之外保持平衡，也教会我用不同的视角看待问题。
+      </p>
+    </div>
+  </section>
+
+  <!-- Interests & Skills -->
+  <section class="section container" id="interests">
+    <div class="section-title reveal">技能 & 兴趣</div>
+    <div class="card reveal">
+      <div class="tags">
+        <span class="tag">HTML / CSS</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Python</span>
+        <span class="tag">Java</span>
+        <span class="tag">React</span>
+        <span class="tag">Node.js</span>
+        <span class="tag">Git</span>
+        <span class="tag">MySQL</span>
+        <span class="tag">Linux</span>
+        <span class="tag">数据结构</span>
+        <span class="tag">算法</span>
+        <span class="tag">AI / ML 入门</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section container" id="contact">
+    <div class="section-title reveal">联系方式</div>
+    <div class="contact-grid reveal">
+      <div class="contact-info">
+        <a class="contact-item" href="mailto:3022916960@qq.com">
+          <span class="contact-icon">✉</span>
+          <span>3022916960@qq.com</span>
+        </a>
+        <a class="contact-item" href="#">
+          <span class="contact-icon">💬</span>
+          <span>微信：yttkx</span>
+        </a>
+      </div>
+      <div class="qr-card">
+        <img src="vx.png" alt="微信二维码" width="150" height="150" />
+        <p class="qr-label">扫码添加微信</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer container">
+    <p>Made with curiosity & code</p>
+  </footer>
+
+  <!-- ======== Claude Crab ======== -->
+  <div class="speech-bubble" id="speechBubble">你好呀！👋</div>
+
+  <div class="crab-container crab-idle" id="crab" title="点我试试！">
+    <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+      <defs>
+        <radialGradient id="crabGrad" cx="38%" cy="32%">
+          <stop offset="0%" stop-color="#f8a47e"/>
+          <stop offset="100%" stop-color="#e8734a"/>
+        </radialGradient>
+      </defs>
+
+      <!-- Left legs -->
+      <g class="crab-legs">
+        <line x1="35" y1="76" x2="10" y2="68" stroke="#d4653a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="30" y1="87" x2="6"  y2="87" stroke="#d4653a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="35" y1="98" x2="10" y2="106" stroke="#d4653a" stroke-width="5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Right legs -->
+      <g class="crab-legs">
+        <line x1="105" y1="76" x2="130" y2="68" stroke="#d4653a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="110" y1="87" x2="134" y2="87" stroke="#d4653a" stroke-width="5" stroke-linecap="round"/>
+        <line x1="105" y1="98" x2="130" y2="106" stroke="#d4653a" stroke-width="5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Left claw group -->
+      <g class="claw-left" style="transform-origin: 22px 56px;">
+        <ellipse cx="22" cy="56" rx="14" ry="10" fill="#e8734a" transform="rotate(-15 22 56)"/>
+        <path d="M 13 50 Q 6 45 10 40" stroke="#d4653a" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M 11 52 Q 4 52 9 48" stroke="#d4653a" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- Right claw group -->
+      <g class="claw-right" style="transform-origin: 118px 56px;">
+        <ellipse cx="118" cy="56" rx="14" ry="10" fill="#e8734a" transform="rotate(15 118 56)"/>
+        <path d="M 127 50 Q 134 45 130 40" stroke="#d4653a" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <path d="M 129 52 Q 136 52 131 48" stroke="#d4653a" stroke-width="4" stroke-linecap="round" fill="none"/>
+      </g>
+
+      <!-- Body -->
+      <ellipse cx="70" cy="82" rx="42" ry="33" fill="url(#crabGrad)"/>
+      <!-- Belly highlight -->
+      <ellipse cx="70" cy="88" rx="26" ry="16" fill="#ffffff" opacity=".18"/>
+
+      <!-- Eye stalks -->
+      <line x1="48" y1="58" x2="40" y2="36" stroke="#e8734a" stroke-width="6" stroke-linecap="round"/>
+      <line x1="92" y1="58" x2="100" y2="36" stroke="#e8734a" stroke-width="6" stroke-linecap="round"/>
+
+      <!-- Eyes -->
+      <circle cx="40" cy="34" r="10" fill="#fff"/>
+      <circle cx="100" cy="34" r="10" fill="#fff"/>
+      <!-- Pupils -->
+      <circle cx="43" cy="33" r="5" fill="#1c1c1c" id="pupil-left"/>
+      <circle cx="103" cy="33" r="5" fill="#1c1c1c" id="pupil-right"/>
+      <!-- Eye shine -->
+      <circle cx="45" cy="31" r="2" fill="#fff"/>
+      <circle cx="105" cy="31" r="2" fill="#fff"/>
+
+      <!-- Smile -->
+      <path d="M 58 90 Q 70 99 82 90" stroke="#c45530" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+      <!-- Blush -->
+      <ellipse cx="42" cy="84" rx="7" ry="4" fill="#f4946b" opacity=".45"/>
+      <ellipse cx="98" cy="84" rx="7" ry="4" fill="#f4946b" opacity=".45"/>
+    </svg>
+  </div>
+
+  <script>
+  (function() {
+    /* ============ Scroll Reveal ============ */
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -30px 0px' });
+    reveals.forEach(el => observer.observe(el));
+
+    /* ============ Crab Interactions ============ */
+    const crab = document.getElementById('crab');
+    const bubble = document.getElementById('speechBubble');
+    const pupilL = document.getElementById('pupil-left');
+    const pupilR = document.getElementById('pupil-right');
+
+    let bubbleTimer = null;
+
+    const messages = [
+      '你好呀！很高兴认识你~',
+      '欢迎来到我的主页！',
+      '点我可好玩了！',
+      '今天也要加油哦！',
+      '要一起写代码吗？',
+      'Hello World! 🦀',
+      '同学你好！',
+      '祝你今天开心！'
+    ];
+
+    function showBubble(msg) {
+      bubble.textContent = msg;
+      bubble.classList.add('show');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 2800);
+    }
+
+    // Click → jump + wave + random message
+    crab.addEventListener('click', () => {
+      crab.classList.remove('crab-jump', 'crab-wave');
+      void crab.offsetWidth; // reflow
+      crab.classList.add('crab-jump', 'crab-wave');
+      crab.classList.remove('crab-idle');
+
+      const msg = messages[Math.floor(Math.random() * messages.length)];
+      showBubble(msg);
+
+      setTimeout(() => {
+        crab.classList.remove('crab-jump', 'crab-wave');
+        crab.classList.add('crab-idle');
+      }, 600);
+    });
+
+    // Double click → spin
+    crab.addEventListener('dblclick', () => {
+      crab.style.transition = 'transform .6s cubic-bezier(.34,1.56,.64,1)';
+      crab.style.transform = 'rotate(360deg) scale(1.1)';
+      showBubble('转晕了转晕了！😵');
+      setTimeout(() => {
+        crab.style.transform = 'rotate(0deg) scale(1)';
+        setTimeout(() => { crab.style.transition = 'transform .15s ease'; }, 600);
+      }, 600);
+    });
+
+    // Mouse tracking → pupils follow
+    document.addEventListener('mousemove', (e) => {
+      const rect = crab.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      // Pupil offset range: -2.5px to +2.5px
+      const maxOffset = 2.5;
+      const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 200)) * maxOffset;
+      const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 200)) * maxOffset;
+
+      // Left pupil center is at (43, 33), right at (103, 33)
+      pupilL.setAttribute('cx', 43 + dx);
+      pupilL.setAttribute('cy', 33 + dy);
+      pupilR.setAttribute('cx', 103 + dx);
+      pupilR.setAttribute('cy', 33 + dy);
+    });
+
+    // Show initial greeting after a short delay
+    setTimeout(() => showBubble('你好呀！👋'), 1500);
+
+    // Idle random messages every 20-30 seconds
+    setInterval(() => {
+      if (!bubble.classList.contains('show')) {
+        const msg = messages[Math.floor(Math.random() * messages.length)];
+        showBubble(msg);
+      }
+    }, 20000 + Math.random() * 15000);
+
+  })();
+  </script>
+
+</body>
+</html>
